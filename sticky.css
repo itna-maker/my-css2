@@ -70,7 +70,7 @@ body *:has(.my-fade-track) {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0);
   z-index: 2;
 }
 
