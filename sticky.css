@@ -1,72 +1,94 @@
-/* 自動解除外層容器的 overflow: hidden，避免鎖死 sticky */
-body *:has(.my-sticky-wrap) {
+/* 自動解除外層 overflow: hidden，避免鎖死 sticky */
+body *:has(.my-fade-track) {
   overflow: clip !important;
 }
 
-.my-sticky-wrap {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 16px;
+/* 強制突破網站外層邊距，做到左右完全滿版無白邊 */
+.my-fade-track {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: 300vh;
+  height: 300dvh;
+  background: #0f172a;
   font-family: system-ui, -apple-system, sans-serif;
   box-sizing: border-box;
 }
 
-.my-sticky-wrap * {
+.my-fade-track * {
   box-sizing: border-box;
 }
 
-.my-sticky-card {
+/* 釘住整個手機螢幕畫面 */
+.my-fade-stage {
   position: sticky;
-  height: calc(100vh - 110px);
-  height: calc(100dvh - 110px);
-  margin-bottom: 20vh;
-  margin-bottom: 20dvh;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
 
+/* 三張畫面完全重疊在同一個位置，靠透明度切換 */
+.my-fade-slide {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center; /* 文字垂直置中 */
-  align-items: center;     /* 文字水平置中 */
+  justify-content: center;
+  align-items: center;
   text-align: center;
-
-  overflow: hidden;
-  border-radius: 20px;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
   color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.7s ease; /* 0.7 秒平滑淡入淡出 */
+  pointer-events: none;
 }
 
-.my-sticky-card:last-child {
-  margin-bottom: 0;
+.my-fade-slide.active {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-/* 滿版背景圖片 */
-.my-card-bg {
+/* 滿版背景圖（附帶微微放大的電影感動態） */
+.my-fade-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.06);
+  transition: transform 1.2s ease;
   z-index: 1;
 }
 
-/* 半透明深色遮罩：確保背景圖再亮，白色文字都看得清楚 */
-.my-sticky-card::after {
+.my-fade-slide.active .my-fade-bg {
+  transform: scale(1);
+}
+
+/* 深色半透明遮罩 */
+.my-fade-slide::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55); /* 0.55 可調濃淡：數字越大越暗 */
+  background: rgba(15, 23, 42, 0.55);
   z-index: 2;
 }
 
-/* 文字區塊：浮在圖片與遮罩上方 */
-.my-card-content {
+/* 居中文字區塊 */
+.my-fade-content {
   position: relative;
   z-index: 3;
-  max-width: 440px;
-  padding: 32px 28px;
+  max-width: 480px;
+  padding: 0 28px;
+  transform: translateY(16px);
+  transition: transform 0.7s ease;
 }
 
-.my-card-num {
+.my-fade-slide.active .my-fade-content {
+  transform: translateY(0);
+}
+
+.my-fade-num {
   display: inline-block;
   font-size: 13px;
   letter-spacing: 0.15em;
@@ -74,30 +96,32 @@ body *:has(.my-sticky-wrap) {
   margin-bottom: 14px;
 }
 
-.my-card-content h3 {
+.my-fade-content h3 {
   margin: 0;
-  font-size: clamp(22px, 6vw, 32px);
+  font-size: clamp(22px, 6vw, 34px);
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: 0.04em;
 }
 
-/* 標題與內文之間的質感細線 */
-.my-card-line {
+.my-fade-line {
   width: 40px;
   height: 2px;
   background: rgba(255, 255, 255, 0.65);
   margin: 20px auto;
 }
 
-.my-card-content p {
+.my-fade-content p {
   margin: 0;
   font-size: clamp(15px, 4vw, 17px);
   line-height: 1.85;
   color: rgba(255, 255, 255, 0.92);
 }
 
-/* 停駐位置與無圖片時的預設底色 */
-.my-sticky-card:nth-child(1) { top: 75px; background: #1e293b; }
-.my-sticky-card:nth-child(2) { top: 85px; background: #334155; }
-.my-sticky-card:nth-child(3) { top: 95px; background: #0f172a; }
+/* 手機版縮短滑動距離，滑起來更順手 */
+@media (max-width: 768px) {
+  .my-fade-track {
+    height: 240vh;
+    height: 240dvh;
+  }
+}
