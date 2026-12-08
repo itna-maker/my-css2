@@ -36,7 +36,7 @@ body *:has(.my-fade-track) {
   text-align: center;
   color: #ffffff;
   opacity: 0;
-  transition: opacity 0.65s ease;
+  transition: opacity 1.2s ease;
   pointer-events: none;
 }
 
