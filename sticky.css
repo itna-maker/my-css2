@@ -36,7 +36,7 @@ body *:has(.my-fade-track) {
   text-align: center;
   color: #ffffff;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.65s ease;
   pointer-events: none;
 }
 
@@ -65,16 +65,15 @@ body *:has(.my-fade-track) {
   z-index: 1;
 }
 
-/* 深色半透明遮罩 */
+/* 遮罩顏色與濃淡（讀取下方各卡片獨立設定） */
 .my-fade-slide::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0);
+  background: var(--overlay-bg, rgba(15, 23, 42, 0.55));
   z-index: 2;
 }
 
-/* 左右加寬內距，避免文字在窄螢幕手機上碰到左側圓點 */
 .my-fade-content {
   position: relative;
   z-index: 3;
@@ -86,23 +85,23 @@ body *:has(.my-fade-track) {
   display: inline-block;
   font-size: 14px;
   letter-spacing: 0.15em;
-  color: #9e3a38;
+  color: var(--num-color, #e2e8f0);
   margin-bottom: 14px;
 }
 
 .my-fade-content h3 {
-  color: #9e3a38;
   margin: 0;
   font-size: clamp(22px, 6vw, 34px);
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.04em;
+  color: var(--title-color, #ffffff);
 }
 
 .my-fade-line {
   width: 40px;
   height: 2px;
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--line-color, rgba(255, 255, 255, 0.65));
   margin: 20px auto;
 }
 
@@ -110,10 +109,10 @@ body *:has(.my-fade-track) {
   margin: 0;
   font-size: clamp(16px, 4.2vw, 18px);
   line-height: 1.85;
-  color: rgba(158, 58, 56, 0.95);
+  color: var(--text-color, rgba(255, 255, 255, 0.95));
 }
 
-/* === 控制層容器（不擋住畫面滑動手勢） === */
+/* === 控制層容器 === */
 .my-fade-controls {
   position: absolute;
   inset: 0;
@@ -121,7 +120,7 @@ body *:has(.my-fade-track) {
   pointer-events: none;
 }
 
-/* 進度小圓點：移至左側邊垂直置中排列 */
+/* 進度小圓點：左側邊垂直置中排列 */
 .my-fade-dots {
   position: absolute;
   left: 8px;
@@ -143,7 +142,6 @@ body *:has(.my-fade-track) {
   }
 }
 
-/* 覆蓋網站預設按鈕樣式，保留 34px 感應區方便長輩點擊 */
 .my-fade-dot {
   width: 34px !important;
   height: 34px !important;
@@ -170,14 +168,12 @@ body *:has(.my-fade-track) {
   transition: all 0.3s ease;
 }
 
-/* 目前所在頁面的圓點改為直向長條顯示 */
 .my-fade-dot.active::after {
   width: 9px;
   height: 24px;
   background: #ffffff;
 }
 
-/* 「往下滑動繼續」提示：維持在底部中央並避開手機版導覽列 */
 .my-fade-hint {
   position: absolute;
   bottom: 84px;
@@ -186,7 +182,7 @@ body *:has(.my-fade-track) {
   text-align: center;
   font-size: 14px;
   letter-spacing: 0.12em;
-  color: rgba(158, 52, 56, 0.9);
+  color: rgba(255, 255, 255, 0.9);
   cursor: pointer;
   padding: 6px 12px;
   animation: myFadeHintFloat 2.4s ease-in-out infinite;
@@ -203,4 +199,35 @@ body *:has(.my-fade-track) {
 @keyframes myFadeHintFloat {
   0%, 100% { transform: translateY(0); opacity: 0.8; }
   50% { transform: translateY(4px); opacity: 1; }
+}
+
+/* =========================================================
+   【各卡片獨立配色區】直接修改下方色碼即可單獨調整每一卡
+   ========================================================= */
+
+/* 第 1 張卡片顏色 */
+.my-fade-slide:nth-child(1) {
+  --overlay-bg: rgba(15, 23, 42, 0.55);    /* 背景遮罩（最後數字 0~1 調濃淡） */
+  --num-color: #e2e8f0;                    /* 上方小標顏色 */
+  --title-color: #ffffff;                  /* 主標題顏色 */
+  --line-color: rgba(255, 255, 255, 0.65); /* 中間短橫線顏色 */
+  --text-color: rgba(255, 255, 255, 0.95); /* 內文顏色 */
+}
+
+/* 第 2 張卡片顏色 */
+.my-fade-slide:nth-child(2) {
+  --overlay-bg: rgba(15, 23, 42, 0.55);
+  --num-color: #e2e8f0;
+  --title-color: #ffffff;
+  --line-color: rgba(255, 255, 255, 0.65);
+  --text-color: rgba(255, 255, 255, 0.95);
+}
+
+/* 第 3 張卡片顏色 */
+.my-fade-slide:nth-child(3) {
+  --overlay-bg: rgba(15, 23, 42, 0.55);
+  --num-color: #e2e8f0;
+  --title-color: #ffffff;
+  --line-color: rgba(255, 255, 255, 0.65);
+  --text-color: rgba(255, 255, 255, 0.95);
 }
