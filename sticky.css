@@ -1,0 +1,37 @@
+/* 自動解除外層容器的 overflow: hidden，避免鎖死 sticky */
+body *:has(.my-sticky-wrap) {
+  overflow: clip !important;
+}
+
+.my-sticky-wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 40px 16px;
+  font-family: system-ui, sans-serif;
+}
+
+.my-sticky-card {
+  position: sticky;
+  min-height: 280px;
+  padding: 40px 24px;
+  border-radius: 20px;
+  margin-bottom: 40px;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
+  color: #ffffff;
+}
+
+.my-sticky-card h3 {
+  margin: 0 0 12px 0;
+  font-size: 24px;
+}
+
+.my-sticky-card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* 預留上方導覽列高度，並錯開每一張卡片的停駐位置 */
+.my-sticky-card:nth-child(1) { top: 80px; background: #1e293b; }
+.my-sticky-card:nth-child(2) { top: 100px; background: #0f172a; }
+.my-sticky-card:nth-child(3) { top: 120px; background: #38bdf8; color: #0f172a; }
