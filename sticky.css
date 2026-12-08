@@ -3,33 +3,31 @@ body *:has(.my-fade-track) {
   overflow: clip !important;
 }
 
-/* 強制突破網站外層邊距，做到左右完全滿版無白邊 */
+/* 高度改為剛好 1 個螢幕高（100dvh），不再產生多餘的捲動晃動 */
 .my-fade-track {
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  height: 300vh;
-  height: 300dvh;
+  height: 100vh;
+  height: 100dvh;
   background: #0f172a;
   font-family: system-ui, -apple-system, sans-serif;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .my-fade-track * {
   box-sizing: border-box;
 }
 
-/* 釘住整個手機螢幕畫面 */
 .my-fade-stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
 }
 
-/* 三張畫面完全重疊在同一個位置，靠透明度切換 */
+/* 三張畫面完全重疊在原地，僅透過透明度柔和切換 */
 .my-fade-slide {
   position: absolute;
   inset: 0;
@@ -40,7 +38,7 @@ body *:has(.my-fade-track) {
   text-align: center;
   color: #ffffff;
   opacity: 0;
-  transition: opacity 0.7s ease; /* 0.7 秒平滑淡入淡出 */
+  transition: opacity 0.65s ease;
   pointer-events: none;
 }
 
@@ -49,7 +47,7 @@ body *:has(.my-fade-track) {
   pointer-events: auto;
 }
 
-/* 確保外層 picture 標籤也滿版 */
+/* 確保 picture 與圖片徹底滿版無藍邊，且不縮放晃動 */
 .my-fade-slide picture {
   position: absolute;
   inset: 0;
@@ -58,7 +56,6 @@ body *:has(.my-fade-track) {
   z-index: 1;
 }
 
-/* 強制覆蓋網站預設的 img 樣式，徹底填滿整個螢幕高度 */
 .my-fade-bg {
   position: absolute !important;
   top: 0 !important;
@@ -68,13 +65,7 @@ body *:has(.my-fade-track) {
   max-width: none !important;
   max-height: none !important;
   object-fit: cover !important;
-  transform: scale(1.06);
-  transition: transform 1.2s ease;
   z-index: 1;
-}
-
-.my-fade-slide.active .my-fade-bg {
-  transform: scale(1);
 }
 
 /* 深色半透明遮罩 */
@@ -82,27 +73,21 @@ body *:has(.my-fade-track) {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0);
+  background: rgba(15, 23, 42, 0.55);
   z-index: 2;
 }
 
-/* 居中文字區塊 */
+/* 文字完全固定在正中央不位移，避免長輩閱讀頭暈 */
 .my-fade-content {
   position: relative;
   z-index: 3;
   max-width: 480px;
   padding: 0 28px;
-  transform: translateY(16px);
-  transition: transform 0.7s ease;
-}
-
-.my-fade-slide.active .my-fade-content {
-  transform: translateY(0);
 }
 
 .my-fade-num {
   display: inline-block;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.15em;
   color: #e2e8f0;
   margin-bottom: 14px;
@@ -112,7 +97,7 @@ body *:has(.my-fade-track) {
   margin: 0;
   font-size: clamp(22px, 6vw, 34px);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: 0.04em;
 }
 
@@ -125,15 +110,7 @@ body *:has(.my-fade-track) {
 
 .my-fade-content p {
   margin: 0;
-  font-size: clamp(15px, 4vw, 17px);
+  font-size: clamp(16px, 4.2vw, 18px);
   line-height: 1.85;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-/* 手機版縮短滑動距離，滑起來更順手 */
-@media (max-width: 768px) {
-  .my-fade-track {
-    height: 240vh;
-    height: 240dvh;
-  }
+  color: rgba(255, 255, 255, 0.95);
 }
