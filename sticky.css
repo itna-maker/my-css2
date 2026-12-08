@@ -3,7 +3,6 @@ body *:has(.my-fade-track) {
   overflow: clip !important;
 }
 
-/* 高度改為剛好 1 個螢幕高（100dvh），不再產生多餘的捲動晃動 */
 .my-fade-track {
   position: relative;
   width: 100vw;
@@ -27,7 +26,6 @@ body *:has(.my-fade-track) {
   overflow: hidden;
 }
 
-/* 三張畫面完全重疊在原地，僅透過透明度柔和切換 */
 .my-fade-slide {
   position: absolute;
   inset: 0;
@@ -47,7 +45,6 @@ body *:has(.my-fade-track) {
   pointer-events: auto;
 }
 
-/* 確保 picture 與圖片徹底滿版無藍邊，且不縮放晃動 */
 .my-fade-slide picture {
   position: absolute;
   inset: 0;
@@ -77,12 +74,12 @@ body *:has(.my-fade-track) {
   z-index: 2;
 }
 
-/* 文字完全固定在正中央不位移，避免長輩閱讀頭暈 */
+/* 左右加寬內距，避免文字在窄螢幕手機上碰到左側圓點 */
 .my-fade-content {
   position: relative;
   z-index: 3;
   max-width: 480px;
-  padding: 0 28px;
+  padding: 0 44px 48px 44px;
 }
 
 .my-fade-num {
@@ -113,4 +110,96 @@ body *:has(.my-fade-track) {
   font-size: clamp(16px, 4.2vw, 18px);
   line-height: 1.85;
   color: rgba(255, 255, 255, 0.95);
+}
+
+/* === 控制層容器（不擋住畫面滑動手勢） === */
+.my-fade-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* 進度小圓點：移至左側邊垂直置中排列 */
+.my-fade-dots {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+@media (min-width: 769px) {
+  .my-fade-dots {
+    left: 24px;
+  }
+  .my-fade-content {
+    padding: 0 48px 24px 48px;
+  }
+}
+
+/* 覆蓋網站預設按鈕樣式，保留 34px 感應區方便長輩點擊 */
+.my-fade-dot {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.my-fade-dot::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.42);
+  transition: all 0.3s ease;
+}
+
+/* 目前所在頁面的圓點改為直向長條顯示 */
+.my-fade-dot.active::after {
+  width: 9px;
+  height: 24px;
+  background: #ffffff;
+}
+
+/* 「往下滑動繼續」提示：維持在底部中央並避開手機版導覽列 */
+.my-fade-hint {
+  position: absolute;
+  bottom: 84px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  padding: 6px 12px;
+  animation: myFadeHintFloat 2.4s ease-in-out infinite;
+  user-select: none;
+  pointer-events: auto;
+}
+
+@media (min-width: 769px) {
+  .my-fade-hint {
+    bottom: 36px;
+  }
+}
+
+@keyframes myFadeHintFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(4px); opacity: 1; }
 }
