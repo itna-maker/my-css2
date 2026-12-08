@@ -1,8 +1,53 @@
 (function () {
   function initLockedFade() {
     const track = document.querySelector('.my-fade-track');
+    const stage = document.querySelector('.my-fade-stage');
     const slides = document.querySelectorAll('.my-fade-slide');
-    if (!track || !slides.length) return;
+    if (!track || !stage || !slides.length) return;
+
+    // 自動建立進度小圓點與「往下滑動繼續」提示
+    let controls = stage.querySelector('.my-fade-controls');
+    if (!controls) {
+      controls = document.createElement('div');
+      controls.className = 'my-fade-controls';
+
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'my-fade-dots';
+
+      slides.forEach((_, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'my-fade-dot' + (i === 0 ? ' active' : '');
+        btn.setAttribute('aria-label', '切換至第 ' + (i + 1) + ' 張');
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showSlide(i, true);
+        });
+        dotsWrap.appendChild(btn);
+      });
+
+      const hint = document.createElement('div');
+      hint.className = 'my-fade-hint';
+      hint.textContent = '往下滑動繼續 ↓';
+      hint.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentIndex < slides.length - 1) {
+          showSlide(currentIndex + 1, true);
+        } else {
+          window.scrollTo({
+            top: window.scrollY + track.getBoundingClientRect().bottom,
+            behavior: 'smooth',
+          });
+        }
+      });
+
+      controls.appendChild(dotsWrap);
+      controls.appendChild(hint);
+      stage.appendChild(controls);
+    }
+
+    const dots = controls.querySelectorAll('.my-fade-dot');
+    const hintEl = controls.querySelector('.my-fade-hint');
 
     let currentIndex = 0;
     let isLocked = false;
@@ -10,16 +55,28 @@
     let touchHandled = false;
     let lastTop = track.getBoundingClientRect().top;
 
-    function showSlide(index) {
+    function showSlide(index, isClick) {
       currentIndex = Math.max(0, Math.min(index, slides.length - 1));
       slides.forEach((slide, i) => {
         slide.classList.toggle('active', i === currentIndex);
       });
-      // 切換後鎖定 0.7 秒，避免連續誤觸跳頁
-      isLocked = true;
-      setTimeout(() => {
-        isLocked = false;
-      }, 700);
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentIndex);
+      });
+
+      if (hintEl) {
+        hintEl.textContent =
+          currentIndex === slides.length - 1
+            ? '繼續往下滑動瀏覽 ↓'
+            : '往下滑動繼續 ↓';
+      }
+
+      if (!isClick) {
+        isLocked = true;
+        setTimeout(() => {
+          isLocked = false;
+        }, 700);
+      }
     }
 
     function alignTrack() {
@@ -43,21 +100,21 @@
       if (Math.abs(rect.top) > 80) return;
 
       const currentY = e.touches[0].clientY;
-      const diffY = startY - currentY; // 正數 = 往下看下一張；負數 = 往回看上一張
+      const diffY = startY - currentY;
 
       if (diffY > 8 && currentIndex < slides.length - 1) {
         e.preventDefault();
         alignTrack();
         if (!touchHandled && !isLocked && diffY > 30) {
           touchHandled = true;
-          showSlide(currentIndex + 1);
+          showSlide(currentIndex + 1, false);
         }
       } else if (diffY < -8 && currentIndex > 0) {
         e.preventDefault();
         alignTrack();
         if (!touchHandled && !isLocked && diffY < -30) {
           touchHandled = true;
-          showSlide(currentIndex - 1);
+          showSlide(currentIndex - 1, false);
         }
       }
     }, { passive: false });
@@ -70,11 +127,11 @@
       if (e.deltaY > 0 && currentIndex < slides.length - 1) {
         e.preventDefault();
         alignTrack();
-        if (!isLocked) showSlide(currentIndex + 1);
+        if (!isLocked) showSlide(currentIndex + 1, false);
       } else if (e.deltaY < 0 && currentIndex > 0) {
         e.preventDefault();
         alignTrack();
-        if (!isLocked) showSlide(currentIndex - 1);
+        if (!isLocked) showSlide(currentIndex - 1, false);
       }
     }, { passive: false });
 
@@ -90,7 +147,7 @@
       lastTop = track.getBoundingClientRect().top;
     }, { passive: true });
 
-    showSlide(0);
+    showSlide(0, true);
   }
 
   if (document.readyState === 'loading') {
