@@ -207,27 +207,27 @@ body *:has(.my-fade-track) {
 
 /* 第 1 張卡片顏色 */
 .my-fade-slide:nth-child(1) {
-  --overlay-bg: rgba(15, 23, 42, 0.55);    /* 背景遮罩（最後數字 0~1 調濃淡） */
-  --num-color: #e2e8f0;                    /* 上方小標顏色 */
-  --title-color: #ffffff;                  /* 主標題顏色 */
+  --overlay-bg: rgba(255, 255, 255, 0.5);    /* 背景遮罩（最後數字 0~1 調濃淡） */
+  --num-color: #bc5e5e;                    /* 上方小標顏色 */
+  --title-color: #b84847;                  /* 主標題顏色 */
   --line-color: rgba(255, 255, 255, 0.65); /* 中間短橫線顏色 */
-  --text-color: rgba(255, 255, 255, 0.95); /* 內文顏色 */
+  --text-color: rgba(63, 63, 63, 0.95); /* 內文顏色 */
 }
 
 /* 第 2 張卡片顏色 */
 .my-fade-slide:nth-child(2) {
-  --overlay-bg: rgba(15, 23, 42, 0.55);
-  --num-color: #e2e8f0;
-  --title-color: #ffffff;
+  --overlay-bg: rgba(255, 255, 255, 0.5);
+  --num-color: #2c56a6;
+  --title-color: #08479c;
   --line-color: rgba(255, 255, 255, 0.65);
-  --text-color: rgba(255, 255, 255, 0.95);
+  --text-color: rgba(63, 63, 63, 0.95);
 }
 
 /* 第 3 張卡片顏色 */
 .my-fade-slide:nth-child(3) {
-  --overlay-bg: rgba(15, 23, 42, 0.55);
-  --num-color: #e2e8f0;
-  --title-color: #ffffff;
+  --overlay-bg: rgba(255, 255, 255, 0.5);
+  --num-color: #bc5e5e;
+  --title-color: #b84847;
   --line-color: rgba(255, 255, 255, 0.65);
-  --text-color: rgba(255, 255, 255, 0.95);
+  --text-color: rgba(63, 63, 63, 0.95);
 }
