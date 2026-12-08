@@ -75,7 +75,7 @@
         isLocked = true;
         setTimeout(() => {
           isLocked = false;
-        }, 700);
+        }, 1000);
       }
     }
 
@@ -105,14 +105,14 @@
       if (diffY > 8 && currentIndex < slides.length - 1) {
         e.preventDefault();
         alignTrack();
-        if (!touchHandled && !isLocked && diffY > 30) {
+        if (!touchHandled && !isLocked && diffY > 60) {
           touchHandled = true;
           showSlide(currentIndex + 1, false);
         }
       } else if (diffY < -8 && currentIndex > 0) {
         e.preventDefault();
         alignTrack();
-        if (!touchHandled && !isLocked && diffY < -30) {
+        if (!touchHandled && !isLocked && diffY < -60) {
           touchHandled = true;
           showSlide(currentIndex - 1, false);
         }
