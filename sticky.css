@@ -5,10 +5,10 @@ body *:has(.my-sticky-wrap) {
 
 .my-sticky-wrap {
   width: 100%;
-  max-width: 600px;
+  max-width: 680px;
   margin: 0 auto;
   padding: 16px;
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
   box-sizing: border-box;
 }
 
@@ -18,42 +18,86 @@ body *:has(.my-sticky-wrap) {
 
 .my-sticky-card {
   position: sticky;
-  /* 高度自動撐滿整個手機畫面（扣掉上方導覽列與留白） */
   height: calc(100vh - 110px);
   height: calc(100dvh - 110px);
-  /* 把下一張卡片推到螢幕外面，一開始完全看不到 */
   margin-bottom: 20vh;
   margin-bottom: 20dvh;
 
-  /* 讓裡面的文字或圖片自動垂直置中 */
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 32px 24px;
+  justify-content: center; /* 文字垂直置中 */
+  align-items: center;     /* 文字水平置中 */
+  text-align: center;
+
+  overflow: hidden;
   border-radius: 20px;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
   color: #ffffff;
 }
 
-/* 最後一張卡片不需要底部留白，避免跟下方區塊隔太遠 */
 .my-sticky-card:last-child {
   margin-bottom: 0;
 }
 
-.my-sticky-card h3 {
-  margin: 0 0 16px 0;
-  /* 字體隨螢幕寬度自動縮放（最小 20px、最大 28px） */
-  font-size: clamp(20px, 6vw, 28px);
-  line-height: 1.3;
+/* 滿版背景圖片 */
+.my-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
 }
 
-.my-sticky-card p {
+/* 半透明深色遮罩：確保背景圖再亮，白色文字都看得清楚 */
+.my-sticky-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55); /* 0.55 可調濃淡：數字越大越暗 */
+  z-index: 2;
+}
+
+/* 文字區塊：浮在圖片與遮罩上方 */
+.my-card-content {
+  position: relative;
+  z-index: 3;
+  max-width: 440px;
+  padding: 32px 28px;
+}
+
+.my-card-num {
+  display: inline-block;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  color: #e2e8f0;
+  margin-bottom: 14px;
+}
+
+.my-card-content h3 {
   margin: 0;
-  font-size: clamp(15px, 4vw, 18px);
-  line-height: 1.6;
+  font-size: clamp(22px, 6vw, 32px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
 }
 
-/* 停駐在上方導覽列下方，每張微幅錯開 10px 保留堆疊層次感 */
+/* 標題與內文之間的質感細線 */
+.my-card-line {
+  width: 40px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.65);
+  margin: 20px auto;
+}
+
+.my-card-content p {
+  margin: 0;
+  font-size: clamp(15px, 4vw, 17px);
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* 停駐位置與無圖片時的預設底色 */
 .my-sticky-card:nth-child(1) { top: 75px; background: #1e293b; }
-.my-sticky-card:nth-child(2) { top: 85px; background: #0f172a; }
-.my-sticky-card:nth-child(3) { top: 95px; background: #38bdf8; color: #0f172a; }
+.my-sticky-card:nth-child(2) { top: 85px; background: #334155; }
+.my-sticky-card:nth-child(3) { top: 95px; background: #0f172a; }
