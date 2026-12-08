@@ -51,6 +51,7 @@
 
     let currentIndex = 0;
     let isLocked = false;
+    let lockTimer = null;
     let startY = 0;
     let touchHandled = false;
     let lastTop = track.getBoundingClientRect().top;
@@ -71,12 +72,12 @@
             : '往下滑動繼續 ↓';
       }
 
-      if (!isClick) {
-        isLocked = true;
-        setTimeout(() => {
-          isLocked = false;
-        }, 1000);
-      }
+      // 切換後鎖定 0.85 秒（點擊圓點鎖定 0.4 秒），確保最後一張不會被慣性滑走
+      clearTimeout(lockTimer);
+      isLocked = true;
+      lockTimer = setTimeout(() => {
+        isLocked = false;
+      }, isClick ? 400 : 850);
     }
 
     function alignTrack() {
@@ -93,7 +94,16 @@
       touchHandled = false;
     }, { passive: true });
 
-    // 手機觸控：鎖住畫面，單次滑動最多只切換 1 張
+    // 手指離開螢幕後，才允許下一次手勢解鎖離開最後一張
+    track.addEventListener('touchend', () => {
+      touchHandled = false;
+    }, { passive: true });
+
+    track.addEventListener('touchcancel', () => {
+      touchHandled = false;
+    }, { passive: true });
+
+    // 手機觸控：切到最後一張時也會先吸收當次手勢，需再滑一次才往下走
     track.addEventListener('touchmove', (e) => {
       if (e.touches.length !== 1) return;
       const rect = track.getBoundingClientRect();
@@ -102,40 +112,52 @@
       const currentY = e.touches[0].clientY;
       const diffY = startY - currentY;
 
-      if (diffY > 8 && currentIndex < slides.length - 1) {
-        e.preventDefault();
-        alignTrack();
-        if (!touchHandled && !isLocked && diffY > 60) {
-          touchHandled = true;
-          showSlide(currentIndex + 1, false);
+      if (diffY > 8) {
+        if (currentIndex < slides.length - 1 || isLocked || touchHandled) {
+          e.preventDefault();
+          alignTrack();
+          if (!touchHandled && !isLocked && diffY > 30 && currentIndex < slides.length - 1) {
+            touchHandled = true;
+            showSlide(currentIndex + 1, false);
+          }
         }
-      } else if (diffY < -8 && currentIndex > 0) {
-        e.preventDefault();
-        alignTrack();
-        if (!touchHandled && !isLocked && diffY < -60) {
-          touchHandled = true;
-          showSlide(currentIndex - 1, false);
+      } else if (diffY < -8) {
+        if (currentIndex > 0 || isLocked || touchHandled) {
+          e.preventDefault();
+          alignTrack();
+          if (!touchHandled && !isLocked && diffY < -30 && currentIndex > 0) {
+            touchHandled = true;
+            showSlide(currentIndex - 1, false);
+          }
         }
       }
     }, { passive: false });
 
-    // 電腦滑鼠滾輪支援
+    // 電腦滑鼠滾輪／觸控板：吸收切換到最後一張時的剩餘慣性
     track.addEventListener('wheel', (e) => {
       const rect = track.getBoundingClientRect();
       if (Math.abs(rect.top) > 80) return;
 
-      if (e.deltaY > 0 && currentIndex < slides.length - 1) {
-        e.preventDefault();
-        alignTrack();
-        if (!isLocked) showSlide(currentIndex + 1, false);
-      } else if (e.deltaY < 0 && currentIndex > 0) {
-        e.preventDefault();
-        alignTrack();
-        if (!isLocked) showSlide(currentIndex - 1, false);
+      if (e.deltaY > 0) {
+        if (currentIndex < slides.length - 1 || isLocked) {
+          e.preventDefault();
+          alignTrack();
+          if (!isLocked && currentIndex < slides.length - 1) {
+            showSlide(currentIndex + 1, false);
+          }
+        }
+      } else if (e.deltaY < 0) {
+        if (currentIndex > 0 || isLocked) {
+          e.preventDefault();
+          alignTrack();
+          if (!isLocked && currentIndex > 0) {
+            showSlide(currentIndex - 1, false);
+          }
+        }
       }
     }, { passive: false });
 
-    // 防止手指大力快速滑動時直接衝過整個區塊
+    // 防止快速滑動時直接衝過整個區塊
     window.addEventListener('scroll', () => {
       const rect = track.getBoundingClientRect();
       if (lastTop > 0 && rect.top < 0 && rect.top > -350 && currentIndex < slides.length - 1) {
@@ -148,6 +170,7 @@
     }, { passive: true });
 
     showSlide(0, true);
+    isLocked = false;
   }
 
   if (document.readyState === 'loading') {
