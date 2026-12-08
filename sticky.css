@@ -1,249 +1,234 @@
-(function () {
-  function initLockedFade() {
-    const track = document.querySelector('.my-fade-track');
-    const stage = document.querySelector('.my-fade-stage');
-    const slides = document.querySelectorAll('.my-fade-slide');
-    if (!track || !stage || !slides.length) return;
+/* 自動解除外層 overflow: hidden，避免鎖死 sticky */
+body *:has(.my-fade-track) {
+  overflow: clip !important;
+}
 
-    // 自動建立進度小圓點與「往下滑動繼續」提示
-    let controls = stage.querySelector('.my-fade-controls');
-    if (!controls) {
-      controls = document.createElement('div');
-      controls.className = 'my-fade-controls';
+.my-fade-track {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: 100vh;
+  height: 100dvh;
+  background: #0f172a;
+  font-family: system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+  overflow: hidden;
+}
 
-      const dotsWrap = document.createElement('div');
-      dotsWrap.className = 'my-fade-dots';
+.my-fade-track * {
+  box-sizing: border-box;
+}
 
-      slides.forEach((_, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'my-fade-dot' + (i === 0 ? ' active' : '');
-        btn.setAttribute('aria-label', '切換至第 ' + (i + 1) + ' 張');
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          hasEntered = true;
-          alignTrack();
-          showSlide(i, true);
-        });
-        dotsWrap.appendChild(btn);
-      });
+.my-fade-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 
-      const hint = document.createElement('div');
-      hint.className = 'my-fade-hint';
-      hint.textContent = '往下滑動繼續 ↓';
-      hint.addEventListener('click', (e) => {
-        e.stopPropagation();
-        alignTrack();
-        if (currentIndex < slides.length - 1) {
-          hasEntered = true;
-          showSlide(currentIndex + 1, true);
-        } else {
-          hasEntered = false;
-          isLocked = false;
-          touchHandled = false;
-          window.scrollTo({
-            top: window.scrollY + track.getBoundingClientRect().bottom + 4,
-            behavior: 'smooth',
-          });
-        }
-      });
+.my-fade-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  pointer-events: none;
+}
 
-      controls.appendChild(dotsWrap);
-      controls.appendChild(hint);
-      stage.appendChild(controls);
-    }
+.my-fade-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
 
-    const dots = controls.querySelectorAll('.my-fade-dot');
-    const hintEl = controls.querySelector('.my-fade-hint');
+.my-fade-slide picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
 
-    let currentIndex = 0;
-    let isLocked = false;
-    let lockTimer = null;
-    let startY = 0;
-    let touchHandled = false;
-    let hasEntered = false;
-    let lastTop = track.getBoundingClientRect().top;
+.my-fade-bg {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  z-index: 1;
+}
 
-    function setLock(ms) {
-      clearTimeout(lockTimer);
-      isLocked = true;
-      lockTimer = setTimeout(() => {
-        isLocked = false;
-      }, ms);
-    }
+/* 遮罩顏色與濃淡（讀取下方各卡片獨立設定） */
+.my-fade-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--overlay-bg, rgba(15, 23, 42, 0.55));
+  z-index: 2;
+}
 
-    function showSlide(index, isClick) {
-      currentIndex = Math.max(0, Math.min(index, slides.length - 1));
-      slides.forEach((slide, i) => {
-        slide.classList.toggle('active', i === currentIndex);
-      });
-      dots.forEach((dot, i) => {
-        dot.classList.toggle('active', i === currentIndex);
-      });
+.my-fade-content {
+  position: relative;
+  z-index: 3;
+  max-width: 480px;
+  padding: 0 44px 48px 44px;
+}
 
-      if (hintEl) {
-        hintEl.textContent =
-          currentIndex === slides.length - 1
-            ? '繼續往下滑動瀏覽 ↓'
-            : '往下滑動繼續 ↓';
-      }
+.my-fade-num {
+  display: inline-block;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  color: var(--num-color, #e2e8f0);
+  margin-bottom: 14px;
+}
 
-      setLock(isClick ? 400 : 850);
-    }
+.my-fade-content h3 {
+  margin: 0;
+  font-size: clamp(22px, 6vw, 34px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--title-color, #ffffff);
+}
 
-    function alignTrack() {
-      const rect = track.getBoundingClientRect();
-      if (Math.abs(rect.top) > 1) {
-        window.scrollTo({
-          top: window.scrollY + rect.top,
-          behavior: 'auto',
-        });
-      }
-    }
+.my-fade-line {
+  width: 40px;
+  height: 2px;
+  background: var(--line-color, rgba(255, 255, 255, 0.65));
+  margin: 20px auto;
+}
 
-    // 監聽整個視窗的觸控起點（從上方其他區塊開始滑也能精準攔截）
-    window.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) return;
-      startY = e.touches[0].clientY;
-      touchHandled = false;
-    }, { passive: true });
+.my-fade-content p {
+  margin: 0;
+  font-size: clamp(16px, 4.2vw, 18px);
+  line-height: 1.85;
+  color: var(--text-color, rgba(255, 255, 255, 0.95));
+}
 
-    window.addEventListener('touchend', () => {
-      touchHandled = false;
-    }, { passive: true });
+/* === 控制層容器 === */
+.my-fade-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
 
-    window.addEventListener('touchcancel', () => {
-      touchHandled = false;
-    }, { passive: true });
+/* 進度小圓點：左側邊垂直置中排列 */
+.my-fade-dots {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
 
-    // 監聽整個視窗的滑動手勢
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches.length !== 1) return;
-      const rect = track.getBoundingClientRect();
-      const currentY = e.touches[0].clientY;
-      const diffY = startY - currentY; // 正數 = 往下捲動（看下一張）；負數 = 往上捲動（看上一張）
-
-      // 已經吸附在卡片區時
-      if (hasEntered || Math.abs(rect.top) <= 20) {
-        if (diffY > 6) {
-          if (currentIndex < slides.length - 1 || isLocked || touchHandled) {
-            e.preventDefault();
-            hasEntered = true;
-            alignTrack();
-            if (!touchHandled && !isLocked && diffY > 30 && currentIndex < slides.length - 1) {
-              touchHandled = true;
-              showSlide(currentIndex + 1, false);
-            }
-          } else {
-            hasEntered = false;
-          }
-        } else if (diffY < -6) {
-          if (currentIndex > 0 || isLocked || touchHandled) {
-            e.preventDefault();
-            hasEntered = true;
-            alignTrack();
-            if (!touchHandled && !isLocked && diffY < -30 && currentIndex > 0) {
-              touchHandled = true;
-              showSlide(currentIndex - 1, false);
-            }
-          } else {
-            hasEntered = false;
-          }
-        }
-      }
-      // 從上方快速往下滑，即將跨越進入卡片區 -> 提前吸住並鎖定第 1 張
-      else if (rect.top > 0 && rect.top < 120 && diffY > 0 && currentIndex < slides.length - 1) {
-        e.preventDefault();
-        hasEntered = true;
-        alignTrack();
-        touchHandled = true;
-        showSlide(0, false);
-      }
-      // 從下方快速往上滑，即將跨越回到卡片區 -> 提前吸住並鎖定最後 1 張
-      else if (rect.top < 0 && rect.top > -120 && diffY < 0 && currentIndex > 0) {
-        e.preventDefault();
-        hasEntered = true;
-        alignTrack();
-        touchHandled = true;
-        showSlide(slides.length - 1, false);
-      }
-    }, { passive: false });
-
-    // 電腦滑鼠滾輪／觸控板攔截
-    window.addEventListener('wheel', (e) => {
-      const rect = track.getBoundingClientRect();
-
-      if (hasEntered || Math.abs(rect.top) <= 25) {
-        if (e.deltaY > 0) {
-          if (currentIndex < slides.length - 1 || isLocked) {
-            e.preventDefault();
-            hasEntered = true;
-            alignTrack();
-            if (!isLocked && currentIndex < slides.length - 1) {
-              showSlide(currentIndex + 1, false);
-            }
-          } else {
-            hasEntered = false;
-          }
-        } else if (e.deltaY < 0) {
-          if (currentIndex > 0 || isLocked) {
-            e.preventDefault();
-            hasEntered = true;
-            alignTrack();
-            if (!isLocked && currentIndex > 0) {
-              showSlide(currentIndex - 1, false);
-            }
-          } else {
-            hasEntered = false;
-          }
-        }
-      } else if (rect.top > 0 && rect.top <= e.deltaY + 40 && e.deltaY > 0 && currentIndex < slides.length - 1) {
-        e.preventDefault();
-        hasEntered = true;
-        alignTrack();
-        showSlide(0, false);
-      } else if (rect.top < 0 && rect.top >= e.deltaY - 40 && e.deltaY < 0 && currentIndex > 0) {
-        e.preventDefault();
-        hasEntered = true;
-        alignTrack();
-        showSlide(slides.length - 1, false);
-      }
-    }, { passive: false });
-
-    // 慣性捲動防護網：任何高速捲動只要跨越卡片頂部，一律強制吸住並重置到正確張數
-    window.addEventListener('scroll', () => {
-      const rect = track.getBoundingClientRect();
-
-      // 從上方往下衝過頂部邊界 -> 強制停在頂部並鎖定第 1 張
-      if (lastTop > 0 && rect.top <= 0 && currentIndex < slides.length - 1) {
-        hasEntered = true;
-        alignTrack();
-        touchHandled = true;
-        showSlide(0, false);
-      }
-      // 從下方往上衝過頂部邊界 -> 強制停在頂部並鎖定最後 1 張
-      else if (lastTop < 0 && rect.top >= 0 && currentIndex > 0) {
-        hasEntered = true;
-        alignTrack();
-        touchHandled = true;
-        showSlide(slides.length - 1, false);
-      }
-      // 已進入區塊且尚未看完前，把畫面死死釘在原位
-      else if (hasEntered && (isLocked || (rect.top < 0 && currentIndex < slides.length - 1) || (rect.top > 0 && currentIndex > 0))) {
-        alignTrack();
-      }
-
-      lastTop = track.getBoundingClientRect().top;
-    }, { passive: true });
-
-    // 初始畫面顯示第 1 張（尚未滑到該區塊前先不啟動鎖定）
-    slides.forEach((slide, i) => slide.classList.toggle('active', i === 0));
-    dots.forEach((dot, i) => dot.classList.toggle('active', i === 0));
+@media (min-width: 769px) {
+  .my-fade-dots {
+    left: 24px;
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initLockedFade);
-  } else {
-    initLockedFade();
+  .my-fade-content {
+    padding: 0 48px 24px 48px;
   }
-})();
+}
+
+.my-fade-dot {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.my-fade-dot::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(63, 63, 63, 0.35);
+  transition: all 0.3s ease;
+}
+
+.my-fade-dot.active::after {
+  width: 9px;
+  height: 24px;
+  background: #b84847;
+}
+
+.my-fade-hint {
+  position: absolute;
+  bottom: 84px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #3f3f3f;
+  cursor: pointer;
+  padding: 6px 12px;
+  animation: myFadeHintFloat 2.4s ease-in-out infinite;
+  user-select: none;
+  pointer-events: auto;
+}
+
+@media (min-width: 769px) {
+  .my-fade-hint {
+    bottom: 36px;
+  }
+}
+
+@keyframes myFadeHintFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+
+/* =========================================================
+   【各卡片獨立配色區】直接修改下方色碼即可單獨調整每一卡
+   ========================================================= */
+
+/* 第 1 張卡片顏色 */
+.my-fade-slide:nth-child(1) {
+  --overlay-bg: rgba(255, 255, 255, 0.5);    /* 背景遮罩（最後數字 0~1 調濃淡） */
+  --num-color: #bc5e5e;                    /* 上方小標顏色 */
+  --title-color: #b84847;                  /* 主標題顏色 */
+  --line-color: rgba(255, 255, 255, 0.65); /* 中間短橫線顏色 */
+  --text-color: rgba(63, 63, 63, 0.95);    /* 內文顏色 */
+}
+
+/* 第 2 張卡片顏色 */
+.my-fade-slide:nth-child(2) {
+  --overlay-bg: rgba(255, 255, 255, 0.5);
+  --num-color: #2c56a6;
+  --title-color: #08479c;
+  --line-color: rgba(255, 255, 255, 0.65);
+  --text-color: rgba(63, 63, 63, 0.95);
+}
+
+/* 第 3 張卡片顏色 */
+.my-fade-slide:nth-child(3) {
+  --overlay-bg: rgba(255, 255, 255, 0.5);
+  --num-color: #bc5e5e;
+  --title-color: #b84847;
+  --line-color: rgba(255, 255, 255, 0.65);
+  --text-color: rgba(63, 63, 63, 0.95);
+}
